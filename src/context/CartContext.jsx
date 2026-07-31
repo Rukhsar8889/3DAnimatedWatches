@@ -1,0 +1,95 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+
+/**
+ * Global cart store.
+ *
+ * A single source of truth shared by:
+ *   - the header cart icon (live count bubble)
+ *   - the ProductDetail "Add to Cart" button
+ *   - the CartPage line items
+ *   - the CheckoutPage order recap
+ *
+ * State persists to localStorage so refreshes don't wipe the bag, but
+ * falls back to in-memory state for SSR / private browsing.
+ */
+
+const CartContext = createContext(null)
+const STORAGE_KEY = 'rwers.cart.v1'
+
+/* Hydrate from localStorage on first render — wrapped in try/catch because
+ * localStorage may be unavailable in some sandboxes / SSR contexts. */
+function loadInitial() {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState(loadInitial)
+
+  // Persist on every change.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    } catch { /* quota / private mode — silently ignore */ }
+  }, [items])
+
+  /** Add an item — or increment quantity if the same line already exists. */
+  const add = useCallback((line) => {
+    if (!line || !line.id) return
+    setItems((rows) => {
+      const idx = rows.findIndex((r) => r.id === line.id)
+      if (idx === -1) return [...rows, { ...line, qty: line.qty && line.qty > 0 ? line.qty : 1 }]
+      const next = [...rows]
+      next[idx] = { ...next[idx], qty: Math.min(99, next[idx].qty + (line.qty || 1)) }
+      return next
+    })
+  }, [])
+
+  /** Set an exact quantity for a line (clamped to 1..99). */
+  const setQty = useCallback((id, qty) => {
+    setItems((rows) =>
+      rows.map((r) => (r.id === id ? { ...r, qty: Math.max(1, Math.min(99, qty)) } : r)),
+    )
+  }, [])
+
+  /** Increment by delta (e.g. +1 / -1) — floored at 1. */
+  const bumpQty = useCallback((id, delta) => {
+    setItems((rows) =>
+      rows.map((r) =>
+        r.id === id ? { ...r, qty: Math.max(1, Math.min(99, r.qty + delta)) } : r,
+      ),
+    )
+  }, [])
+
+  /** Remove a line entirely. */
+  const remove = useCallback((id) => {
+    setItems((rows) => rows.filter((r) => r.id !== id))
+  }, [])
+
+  /** Empty the cart — used after a successful checkout. */
+  const clear = useCallback(() => setItems([]), [])
+
+  /* Derived */
+  const count    = useMemo(() => items.reduce((s, i) => s + i.qty, 0), [items])
+  const subtotal = useMemo(() => items.reduce((s, i) => s + i.price * i.qty, 0), [items])
+
+  const value = useMemo(
+    () => ({ items, count, subtotal, add, setQty, bumpQty, remove, clear }),
+    [items, count, subtotal, add, setQty, bumpQty, remove, clear],
+  )
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext)
+  if (!ctx) throw new Error('useCart must be used inside <CartProvider>')
+  return ctx
+}

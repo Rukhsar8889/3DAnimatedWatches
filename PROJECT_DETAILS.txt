@@ -1,0 +1,114 @@
+PROJECT DETAILS
+
+1. Project Name
+Ecommerce Ladies Diamond Watch
+
+2. Project Overview
+This project is a luxury e-commerce landing and shopping website for ladies diamond watches. It presents a premium brand experience with a cinematic hero video, product showcases, category browsing, cart flow, checkout flow, account portal, and editorial blog content.
+
+3. Pages in the Project and Their Functionalities
+
+Home / Landing Page
+- Main landing experience.
+- Displays the fullscreen hero video section at the top.
+- Includes brand storytelling blocks like Press, Problem, Solution, Showcase, ProductDetail, Features, Testimonials, Tiers, FAQ, and CTA.
+- Acts as the main introduction page to the boutique brand and products.
+
+Shop Page
+- Product catalog page.
+- Includes search, category filtering, sorting, and product cards.
+- Allows users to quick-add products to the cart from the listing page.
+
+Single Product Page
+- Displays a detailed product view for one selected product.
+- Uses the existing product detail component to present the selected watch with richer product information.
+- Includes a cross-sell teaser section.
+
+Blog Page
+- Editorial/blog listing page.
+- Includes featured article section, filtering by topic, and search functionality.
+- Displays long-form brand and craftsmanship stories.
+
+Contact Page
+- Contact/concierge page.
+- Contains enquiry reason selection, a form with animated sending feedback, and office location details.
+- Allows customer support and concierge contact entry.
+
+Cart Page
+- Shopping bag page.
+- Shows cart items, quantity adjustment, item removal, promotional code support, shipping selection, and order summary.
+- Supports discount and total calculations.
+
+Checkout Page
+- Multi-step secure checkout experience.
+- Includes shipping details, payment options, and order review steps.
+- Handles order total calculation with selected shipping and payment method.
+
+Account Page
+- Customer portal/login page.
+- Includes demo authentication, order overview, wallet details, saved reviews, wishlist, and loyalty information.
+- Provides a realistic account/dashboard experience for a luxury brand storefront.
+
+4. Technologies / Languages / Code Used
+
+Frontend Framework:
+- React 18
+- Vite 5
+
+Languages:
+- JavaScript
+- JSX
+- CSS
+- Tailwind CSS
+
+Animation / Motion Libraries:
+- Framer Motion
+- GSAP
+- Lenis
+
+3D / Graphics Libraries:
+- Three.js
+- @react-three/fiber
+- @react-three/drei
+- @react-three/postprocessing
+- postprocessing
+
+Styling:
+- Tailwind CSS
+- Custom CSS in src/index.css
+
+Architecture / State:
+- React Context API for page routing and cart management
+- Hash-based routing in PageContext
+
+5. How to Install and Run the Project
+
+Prerequisites:
+- Node.js and npm installed on your system.
+
+Installation Steps:
+1. Open the project folder.
+2. Run:
+   npm install
+3. To start the development server:
+   npm run dev
+4. To build the project for production:
+   npm run build
+5. To preview the production build:
+   npm run preview
+
+Useful Notes:
+- The app uses a Vite development server.
+- The hero uses a looping video asset placed in the public assets folder.
+- The project is a frontend static site with simulated e-commerce behaviors and demo interactions.
+
+6. Main Project Structure
+- src/App.jsx: main app shell and route switch
+- src/context/PageContext.jsx: hash router and page navigation state
+- src/context/CartContext.jsx: shopping cart logic
+- src/pages/: each e-commerce page
+- src/components/: UI components, hero layout, product cards, etc.
+- public/assets/: media and video assets
+
+7. Summary
+This is a premium digital storefront for ladies diamond watches, built using React + Vite + Tailwind + Framer Motion + GSAP + Three.js. It combines luxury brand storytelling with an interactive e-commerce flow for browsing, adding to cart, checking out, and managing account features.

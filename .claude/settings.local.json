@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "PowerShell(npm run dev)",
+      "Bash(curl -s http://localhost:5174/src/components/hero/Hero.jsx)",
+      "Bash(curl -s http://localhost:5174/src/App.jsx)",
+      "Bash(curl -s \"http://localhost:5174/src/components/hero/Hero.jsx\")",
+      "Bash(curl -s \"http://localhost:5174/src/components/hero/RockHighlight.jsx\")"
+    ]
+  }
+}

@@ -46,7 +46,7 @@ export default function CheckoutPage() {
 
   const canAdvance = useMemo(() => {
     if (step === 'shipping') {
-      const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(shipping.email.trim())
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email.trim())
       return validEmail && shipping.firstName.trim() && shipping.lastName.trim() && shipping.address1.trim() && shipping.city.trim() && shipping.postal.trim()
     }
     if (step === 'payment') return payment.method === 'cod' && payment.codAccepted === true
@@ -92,6 +92,15 @@ export default function CheckoutPage() {
     }
   }
 
+  if (!order.length && !orderResult) {
+    return (
+      <section className="mx-auto min-h-[70vh] max-w-2xl px-6 pt-36 pb-24 text-center text-diamond-100">
+        <h1 className="font-playfair text-4xl">Your bag is empty</h1>
+        <p className="mt-4 text-sm text-diamond-200/70">Add a product before starting checkout.</p>
+        <button onClick={() => navigate('/shop')} className="mt-7 rounded-full bg-gold-shine px-6 py-3 text-xs uppercase tracking-widest text-noir-900">Browse products</button>
+      </section>
+    )
+  }
   if (orderResult) {
     return (
       <section className="mx-auto min-h-[70vh] max-w-3xl px-6 pt-36 pb-24 text-center text-diamond-100">
@@ -221,10 +230,7 @@ export default function CheckoutPage() {
                 <h2 className="font-playfair text-2xl">Payment</h2>
                 <div className="mt-6 flex flex-wrap gap-2">
                   {[
-                    { id: 'card',    label: 'Credit Card' },
-                    { id: 'paypal',  label: 'PayPal' },
-                    { id: 'bank',    label: 'Bank Transfer' },
-                    { id: 'cod',     label: 'Cash on Delivery' },
+                    { id: 'cod', label: 'Cash on Delivery' },
                   ].map((m) => (
                     <button key={m.id} type="button"
                       onClick={() => setPayment({ ...payment, method: m.id })}
@@ -236,6 +242,7 @@ export default function CheckoutPage() {
                     </button>
                   ))}
                 </div>
+                <p className="mt-3 text-xs text-diamond-200/60">Online card, PayPal, and bank payments are unavailable until a payment provider is configured.</p>
 
                 {payment.method === 'card' && (
                   <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -326,7 +333,7 @@ export default function CheckoutPage() {
                       </>
                     ) : payment.method === 'cod' ? (
                       <>
-                        <span className="font-medium text-diamond-100">Cash on Delivery</span> — pay {fmt(total)} to the courier on receipt.
+                        <span className="font-medium text-diamond-100">Cash on Delivery</span> — requested total {fmt(total)}; this order remains pending store confirmation.
                         {payment.codNotes && (
                           <span className="mt-1 block text-xs text-diamond-200/55">Note: {payment.codNotes}</span>
                         )}
@@ -351,6 +358,8 @@ export default function CheckoutPage() {
             )}
           </AnimatePresence>
 
+          {checkoutError && <p role="alert" className="mt-5 rounded-xl border border-rose-400/20 bg-rose-500/10 p-4 text-sm text-rose-200">{checkoutError}</p>}
+
           {/* Nav buttons */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <button
@@ -371,9 +380,10 @@ export default function CheckoutPage() {
             ) : (
               <button
                 onClick={placeOrder}
+                disabled={submitting}
                 className="rounded-full bg-gradient-to-br from-rose-400 via-rose-600 to-rose-800 px-7 py-3 text-xs font-medium uppercase tracking-[0.32em] text-diamond-50 shadow-[0_10px_30px_-10px_rgba(130,24,43,0.55)] hover:brightness-110"
               >
-                Place Order · {fmt(total)}
+                Place Order · {submitting ? 'Saving order…' : fmt(total)}
               </button>
             )}
           </div>
@@ -424,7 +434,7 @@ export default function CheckoutPage() {
               </div>
             </dl>
             <p className="mt-5 text-[11px] uppercase tracking-[0.32em] text-diamond-200/45">
-              {payment.method === 'cod' ? 'Pay on delivery · Concierge-signed courier' : 'Encrypted · PCI-DSS compliant'}
+              {payment.method === 'cod' ? 'Pay on delivery · Concierge-signed courier' : 'No card payment collected · COD order request'}
             </p>
           </div>
         </aside>
@@ -478,7 +488,7 @@ function CodPanel({ fee, accepted, notes, onAccept, onNotes }) {
         <div>
           <p className="font-playfair text-lg text-diamond-100">Pay when your order arrives</p>
           <p className="mt-1 text-sm text-diamond-200/70">
-            Our concierge-signed courier will collect payment at your door. A {fmt(fee)} handling fee applies to cover the secure cash-collection workflow.
+            This preview records a pending cash-on-delivery request. No courier is booked and no payment is collected by this website.
           </p>
         </div>
       </div>
@@ -487,19 +497,19 @@ function CodPanel({ fee, accepted, notes, onAccept, onNotes }) {
       <ul className="space-y-2 rounded-2xl border border-diamond-100/[0.06] bg-noir-900/40 p-4 text-sm text-diamond-200/80">
         <li className="flex items-start gap-2">
           <span aria-hidden="true" className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold-300" />
-          Exact change is appreciated; the courier carries limited denominations.
+          The store must confirm this request and arrange delivery before it becomes a real order.
         </li>
         <li className="flex items-start gap-2">
           <span aria-hidden="true" className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold-300" />
-          Inspection is available before payment — open the sealed packaging in front of the courier.
+          No payment is taken on this website.
         </li>
         <li className="flex items-start gap-2">
           <span aria-hidden="true" className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold-300" />
-          Available for orders shipping within France, Switzerland, Germany, Italy and Spain.
+          The request is stored with the store database when backend access is configured.
         </li>
         <li className="flex items-start gap-2">
           <span aria-hidden="true" className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold-300" />
-          A receipt is issued immediately upon collection.
+          An order number and private tracking token are shown after the request is saved.
         </li>
       </ul>
 
@@ -523,8 +533,8 @@ function CodPanel({ fee, accepted, notes, onAccept, onNotes }) {
           className="mt-0.5 h-4 w-4 accent-gold-300"
         />
         <span className="text-sm text-diamond-200/85">
-          I understand I will pay the courier in cash (or approved equivalent) when my order is delivered. I agree to the{' '}
-          <a href="#cod-terms" onClick={(ev) => ev.preventDefault()} className="text-gold-200 hover:text-gold-100">COD terms</a>.
+          I understand this is a COD order request that needs store confirmation.{' '}
+         
         </span>
       </label>
 

@@ -59,11 +59,11 @@ export default function VideoBackground({ pointerX, pointerY, interactive, reduc
         <video
           ref={videoRef}
           src={VIDEO_SRC}
-          autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
+          poster="/assets/diamond-watch.jpg"
           onLoadedData={() => {
             setReady(true)
             onReady?.()

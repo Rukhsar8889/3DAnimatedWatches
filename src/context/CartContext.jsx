@@ -93,16 +93,27 @@ export function CartProvider({ children }) {
     setItems((rows) => rows.filter((r) => r.id !== id))
   }, [])
 
-  /** Empty the cart — used after a successful checkout. */
-  const clear = useCallback(() => setItems([]), [])
+  /** Empty the cart and remove any applied promo code. */
+  const clear = useCallback(() => {
+    setItems([])
+    setPromoCode('')
+  }, [])
+
+  const applyPromoCode = useCallback((code) => {
+    const normalized = String(code ?? '').trim().toUpperCase()
+    const valid = normalized === 'WELCOME10'
+    setPromoCode(valid ? normalized : '')
+    return valid
+  }, [])
 
   /* Derived */
   const count    = useMemo(() => items.reduce((s, i) => s + i.qty, 0), [items])
   const subtotal = useMemo(() => items.reduce((s, i) => s + i.price * i.qty, 0), [items])
+  const discount = useMemo(() => (promoCode ? subtotal * 0.1 : 0), [promoCode, subtotal])
 
   const value = useMemo(
-    () => ({ items, count, subtotal, add, setQty, bumpQty, remove, clear }),
-    [items, count, subtotal, add, setQty, bumpQty, remove, clear],
+    () => ({ items, count, subtotal, discount, promoCode, applyPromoCode, add, setQty, bumpQty, remove, clear }),
+    [items, count, subtotal, discount, promoCode, applyPromoCode, add, setQty, bumpQty, remove, clear],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

@@ -299,7 +299,7 @@ export default function ProductDetail() {
                           : 'ring-diamond-100/[0.08] hover:ring-gold-300/40'
                       }`}
                     >
-                      <img src={img.src} alt="" className="h-full w-full object-cover" />
+                      <img loading="lazy" decoding="async" src={img.src} alt="" className="h-full w-full object-cover" />
                     </button>
                   </li>
                 )
@@ -454,7 +454,7 @@ export default function ProductDetail() {
                 </div>
 
                 <div className="relative mt-4">
-                  <ul className="grid grid-cols-3 gap-2.5">
+                  <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     {deploymentSlice.map((d) => {
                       const active = d.id === deploymentId
                       return (

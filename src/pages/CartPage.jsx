@@ -10,23 +10,28 @@ const SHIPPING = { standard: 0, express: 18, courier: 45 }
 
 export default function CartPage() {
   const { navigate } = usePage()
-  const { items, setQty, bumpQty, remove, clear } = useCart()
+  const { items, bumpQty, remove, clear, discount, promoCode, applyPromoCode } = useCart()
 
   const [shipping, setShipping]   = useState('standard')
-  const [promo, setPromo]         = useState('')
+  const [promo, setPromo]         = useState(promoCode)
   const [promoState, setPromoState] = useState({ status: 'idle', msg: '' })
 
   /* Derived totals — use the cart store's own items array as the source of truth */
   const subtotal     = useMemo(() => items.reduce((s, i) => s + i.price * i.qty, 0), [items])
   const shippingCost = SHIPPING[shipping]
-  const discount     = promoState.status === 'ok' ? subtotal * 0.1 : 0
   const total        = subtotal - discount + shippingCost
 
   const applyPromo = () => {
     const v = promo.trim().toUpperCase()
-    if (!v) return setPromoState({ status: 'idle', msg: '' })
-    if (v === 'WELCOME10') setPromoState({ status: 'ok', msg: '10% discount applied.' })
-    else                  setPromoState({ status: 'err', msg: 'That code is not recognised.' })
+    if (!v) {
+      applyPromoCode('')
+      return setPromoState({ status: 'idle', msg: '' })
+    }
+    if (applyPromoCode(v)) setPromoState({ status: 'ok', msg: '10% discount applied.' })
+    else {
+      setPromo('')
+      setPromoState({ status: 'err', msg: 'That code is not recognised.' })
+    }
   }
 
   return (
@@ -38,7 +43,7 @@ export default function CartPage() {
           <p className="text-[11px] uppercase tracking-[0.42em] text-gold-200/70">Your Selection</p>
           <h1 className="mt-3 font-playfair text-5xl lg:text-6xl tracking-tight">Shopping Bag</h1>
           <p className="mt-4 text-diamond-200/70">
-            {items.length} {items.length === 1 ? 'piece' : 'pieces'} · complimentary worldwide shipping
+            {items.length} {items.length === 1 ? 'piece' : 'pieces'} · choose a delivery option in your order summary
           </p>
         </div>
       </div>
@@ -70,7 +75,7 @@ export default function CartPage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: 24, transition: { duration: 0.25 } }}
-                  className="relative grid grid-cols-[100px_1fr_auto] items-center gap-4 rounded-2xl border border-diamond-100/[0.06] bg-noir-800/40 p-4 sm:grid-cols-[140px_1fr_auto] sm:gap-6 sm:p-5"
+                  className="relative grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-diamond-100/[0.06] bg-noir-800/40 p-4 sm:grid-cols-[140px_minmax(0,1fr)_auto] sm:gap-6 sm:p-5"
                 >
                   {/* Red circular X — top-right of the line, just before the price */}
                   <button
@@ -112,7 +117,7 @@ export default function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="whitespace-nowrap font-playfair text-lg text-diamond-100">{fmt(item.price * item.qty)}</p>
+                  <p className="col-span-2 justify-self-end whitespace-nowrap font-playfair text-lg text-diamond-100 sm:col-span-1 sm:justify-self-auto">{fmt(item.price * item.qty)}</p>
                 </motion.article>
               ))
             )}

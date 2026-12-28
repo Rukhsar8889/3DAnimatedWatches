@@ -83,7 +83,7 @@ export default function MagicMirror({ productName, productImage, onClose }) {
                   alt=""
                   draggable="false"
                   className="pointer-events-none max-h-52 w-40 select-none object-contain drop-shadow-2xl sm:w-52"
-                  style={{ opacity: 0.92, mixBlendMode: 'screen', transform: 'rotate(' + rotation + 'deg) scale(' + scale / 100 + ')' }}
+                  style={{ opacity: 0.92, mixBlendMode: 'screen', transform: 'rotate(' + rotation + 'deg) scale(' + (scale / 100) + ')' }}
                 />
               </div>
               <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-black/60 px-2 py-1 text-[10px]">Drag the watch to your wrist</span>

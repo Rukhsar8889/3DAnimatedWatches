@@ -72,16 +72,18 @@ export function CartProvider({ children }) {
 
   /** Set an exact quantity for a line (clamped to 1..99). */
   const setQty = useCallback((id, qty) => {
-    setItems((rows) =>
-      rows.map((r) => (r.id === id ? { ...r, qty: Math.max(1, Math.min(99, qty)) } : r)),
-    )
+    const value = Number(qty)
+    const safeQty = Math.max(1, Math.min(99, Number.isFinite(value) ? Math.trunc(value) : 1))
+    setItems((rows) => rows.map((r) => (r.id === id ? { ...r, qty: safeQty } : r)))
   }, [])
 
   /** Increment by delta (e.g. +1 / -1) — floored at 1. */
   const bumpQty = useCallback((id, delta) => {
+    const amount = Number(delta)
+    if (!Number.isFinite(amount)) return
     setItems((rows) =>
       rows.map((r) =>
-        r.id === id ? { ...r, qty: Math.max(1, Math.min(99, r.qty + delta)) } : r,
+        r.id === id ? { ...r, qty: Math.max(1, Math.min(99, r.qty + Math.trunc(amount))) } : r,
       ),
     )
   }, [])

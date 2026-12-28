@@ -19,8 +19,11 @@ const SHIPPING_METHODS = [
 
 export default function CheckoutPage() {
   const { navigate } = usePage()
-  const { items: order, subtotal, clear } = useCart()
+  const { items: order, subtotal, discount, promoCode, clear } = useCart()
   const [step, setStep] = useState('shipping')
+  const [submitting, setSubmitting] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
+  const [orderResult, setOrderResult] = useState(null)
 
   /* Form state — three separate slices for each step */
   const [shipping, setShipping] = useState({
@@ -29,7 +32,7 @@ export default function CheckoutPage() {
     method: 'standard',
   })
   const [payment, setPayment]   = useState({
-    method: 'card', cardName: '', cardNumber: '', exp: '', cvc: '',
+    method: 'cod', cardName: '', cardNumber: '', exp: '', cvc: '',
     codAccepted: false,           // cash-on-delivery terms acknowledgement
     codNotes: '',                  // optional delivery note for the courier
   })
@@ -39,21 +42,14 @@ export default function CheckoutPage() {
   const COD_FEE = 6
   const shippingCost = SHIPPING_METHODS.find((m) => m.id === shipping.method)?.cost ?? 0
   const codCost      = payment.method === 'cod' ? COD_FEE : 0
-  const total        = subtotal + shippingCost + codCost
+  const total        = subtotal - discount + shippingCost + codCost
 
   const canAdvance = useMemo(() => {
     if (step === 'shipping') {
-      return shipping.email && shipping.firstName && shipping.lastName && shipping.address1 && shipping.city && shipping.postal
+      const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(shipping.email.trim())
+      return validEmail && shipping.firstName.trim() && shipping.lastName.trim() && shipping.address1.trim() && shipping.city.trim() && shipping.postal.trim()
     }
-    if (step === 'payment') {
-      if (payment.method === 'card') {
-        return payment.cardName && payment.cardNumber.replace(/\s/g, '').length >= 12 && payment.exp && payment.cvc
-      }
-      if (payment.method === 'cod') {
-        return payment.codAccepted === true
-      }
-      return true
-    }
+    if (step === 'payment') return payment.method === 'cod' && payment.codAccepted === true
     return true
   }, [step, shipping, payment])
 
@@ -68,12 +64,53 @@ export default function CheckoutPage() {
     if (i > 0) setStep(order[i - 1])
   }
 
-  const placeOrder = () => {
-    // Real app: dispatch to order service.  Local: empty the bag and go home.
-    clear()
-    navigate('/')
+  const placeOrder = async () => {
+    if (submitting || !order.length) return
+    setSubmitting(true)
+    setCheckoutError('')
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer: { name: `${shipping.firstName.trim()} ${shipping.lastName.trim()}`, email: shipping.email.trim() },
+          address: { line1: shipping.address1.trim(), line2: shipping.address2.trim(), city: shipping.city.trim(), postal: shipping.postal.trim(), country: shipping.country },
+          items: order.map((item) => ({ product_id: item.productId || item.id, quantity: item.qty })),
+          shipping_method: shipping.method,
+          promo_code: promoCode,
+        }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Could not create the order.')
+      setOrderResult(data)
+      try { sessionStorage.setItem('rwers.last-tracking', JSON.stringify(data)) } catch {}
+      clear()
+    } catch (error) {
+      setCheckoutError(error.message || 'Could not create the order. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
+  if (orderResult) {
+    return (
+      <section className="mx-auto min-h-[70vh] max-w-3xl px-6 pt-36 pb-24 text-center text-diamond-100">
+        <p className="text-[11px] uppercase tracking-[0.4em] text-emerald-300">Order request saved</p>
+        <h1 className="mt-4 font-playfair text-4xl">Thank you</h1>
+        <p className="mt-4 text-sm text-diamond-200/70">Your cash-on-delivery order is pending store confirmation. No online payment was taken.</p>
+        <div className="mt-8 rounded-2xl border border-diamond-100/10 bg-noir-800/50 p-6 text-left">
+          <p className="text-xs uppercase tracking-widest text-diamond-200/60">Order number</p>
+          <p className="mt-1 font-mono text-xl text-gold-200">{orderResult.order?.order_number}</p>
+          <p className="mt-5 text-xs uppercase tracking-widest text-diamond-200/60">Private tracking token — save this</p>
+          <p className="mt-1 break-all font-mono text-sm">{orderResult.tracking_token}</p>
+        </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button onClick={() => navigate('/track')} className="rounded-full bg-gold-shine px-6 py-3 text-xs uppercase tracking-widest text-noir-900">Track order</button>
+          <button onClick={() => navigate('/shop')} className="rounded-full border border-diamond-100/15 px-6 py-3 text-xs uppercase tracking-widest">Continue shopping</button>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="bg-noir-900 text-diamond-100">
       {/* Header */}

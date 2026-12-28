@@ -19,7 +19,9 @@ function validateProduct(input, partial = false) {
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const rows = await dbRequest(`products?select=${fields}&is_active=eq.true&order=created_at.desc`)
+      const adminView = req.query?.admin === 'true'
+      if (adminView && !requireAdmin(req, res)) return
+      const rows = await dbRequest(`products?select=${fields}${adminView ? '' : '&is_active=eq.true'}&order=created_at.desc`)
       return json(res, 200, { products: rows || [] })
     }
     if (!allowMethods(req, res, ['GET', 'POST', 'PATCH', 'DELETE'])) return

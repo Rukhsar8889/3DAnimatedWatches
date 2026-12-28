@@ -4,7 +4,7 @@ import Hero from './components/Hero'
 import Press from './components/Press'
 import Problem from './components/Problem'
 import Solution from './components/Solution'
-import Showcase from './components/Showcase'
+import DeferredShowcase from './components/DeferredShowcase'
 import Browse from './components/Browse'
 import Features from './components/Features'
 import Testimonials from './components/Testimonials'
@@ -49,7 +49,7 @@ function RoutedShell() {
       <Press />
       <Problem />
       <Solution />
-      <Showcase />
+      <DeferredShowcase />
       <ProductDetail />
       <Features />
       <Testimonials />

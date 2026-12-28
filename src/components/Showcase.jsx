@@ -137,6 +137,22 @@ function ShowcaseWatch({ caseColor, bezel, dial }) {
   )
 }
 
+function supportsWebGL() {
+  if (typeof window === 'undefined') return false
+  try {
+    const canvas = document.createElement('canvas')
+    const context =
+      canvas.getContext('webgl2') ||
+      canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl')
+    if (!context) return false
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
 function PieceCanvas({ caseColor, bezel, dial }) {
   return (
     <Canvas shadows dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
@@ -420,11 +436,28 @@ export default function Showcase() {
               <div className="h-[70%] w-[70%] rounded-full bg-radial-emerald animate-pulse-emerald" />
             </div>
             <PiecePhoto piece={piece} />
-            <PieceCanvas
-              caseColor={piece.caseColor}
-              bezel={piece.bezel}
-              dial={piece.dial}
-            />
+            {webglAvailable ? (
+              <PieceCanvas
+                caseColor={piece.caseColor}
+                bezel={piece.bezel}
+                dial={piece.dial}
+              />
+            ) : (
+              <div
+                className="absolute inset-0 z-[1] grid place-items-center p-8 text-center"
+                role="img"
+                aria-label={`${piece.name} watch preview`}
+              >
+                <img
+                  src="/assets/diamond-watch.jpg"
+                  alt=""
+                  className="h-full w-full object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+                />
+                <p className="absolute bottom-20 left-6 right-6 text-xs uppercase tracking-widest text-diamond-100/60">
+                  3D preview unavailable · showing product image
+                </p>
+              </div>
+            )}
 
             {/* Corner specs */}
             <div className="absolute top-6 left-6 right-6 flex items-start justify-between text-[10px] uppercase tracking-ultra text-diamond-100/70 z-10">

@@ -10,14 +10,5 @@ export default defineConfig({
   build: {
     // Raises the warning threshold from 500kB to 1000kB (1MB)
     chunkSizeWarningLimit: 1000,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei'],
-          motion: ['framer-motion'],
-        },
-      },
-    },
   },
 })

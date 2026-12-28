@@ -58,7 +58,7 @@ export default function Hero() {
     <section
       ref={sectionRef}
       id="top"
-      className={`relative h-[100vh] min-h-[760px] w-screen overflow-hidden bg-noir-900 ${
+      className={`relative min-h-[600px] h-[100svh] sm:min-h-[680px] lg:min-h-[760px] w-full overflow-hidden bg-noir-900 ${
         interactive ? 'hero-cursor-hidden' : ''
       }`}
       onPointerMove={handlePointerMove}

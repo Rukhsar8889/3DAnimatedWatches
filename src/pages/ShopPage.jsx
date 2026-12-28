@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePage, pageHref } from '../context/PageContext'
 import { useCart } from '../context/CartContext'
@@ -19,10 +19,10 @@ const SORTS = [
 ]
 
 const PRODUCTS = [
-  { id: 'subl strap', name: 'Rubber Strap · Submariner', category: 'strap',    price: 175,  image: '/assets/media/Second frame start.png', tag: 'Bestseller' },
-  { id: 'rose strap', name: 'Rose Gold Deployant 18mm', category: 'strap',     price: 89,   image: '/assets/media/secnd frame middle.png', tag: '' },
-  { id: 'pen',        name: 'Maison Pen · Lacquer',     category: 'accessory', price: 220,  image: '/assets/media/second frame end.png', tag: '' },
-  { id: 'cuff',       name: 'Cufflinks · Brushed Steel',category: 'accessory', price: 145,  image: '/assets/media/Very first frame start.png', tag: '' },
+  { id: 'RWX-SUB-124060-41', slug: 'submariner-rubber-strap', name: 'Rubber Strap · Submariner', category: 'strap', price: 175.2, image: '/assets/diamond-watch.jpg', tag: 'Bestseller' },
+  { id: 'rose-deployant-18mm', slug: 'rose-gold-deployant-18mm', name: 'Rose Gold Deployant 18mm', category: 'strap', price: 89, image: '/assets/media/secnd frame middle.png', tag: '' },
+  { id: 'maison-pen-lacquer', slug: 'maison-pen-lacquer', name: 'Maison Pen · Lacquer', category: 'accessory', price: 220, image: '/assets/media/second frame end.png', tag: '' },
+  { id: 'cufflinks-brushed-steel', slug: 'cufflinks-brushed-steel', name: 'Cufflinks · Brushed Steel', category: 'accessory', price: 145, image: '/assets/media/Very first frame start.png', tag: '' },
 ]
 
 const fmt = (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
@@ -41,13 +41,34 @@ const Stars = ({ count = 5, filled = 4 }) => (
 export default function ShopPage() {
   const { navigate } = usePage()
   const { add: addToCart } = useCart()
+  const [catalog, setCatalog] = useState(PRODUCTS)
   const [category, setCategory] = useState('all')
   const [sort, setSort]       = useState('featured')
   const [query, setQuery]     = useState('')
   const [added, setAdded]     = useState({})   // id -> brief "Added!" flash
 
+  useEffect(() => {
+    let active = true
+    fetch('/api/products')
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Catalog unavailable')))
+      .then((data) => {
+        if (!active || !Array.isArray(data.products) || !data.products.length) return
+        setCatalog(data.products.map((product) => ({
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          category: product.category,
+          price: Number(product.price),
+          image: product.image_url,
+          tag: '',
+        })))
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
+
   const visible = useMemo(() => {
-    let list = PRODUCTS.filter((p) => category === 'all' || p.category === category)
+    let list = catalog.filter((p) => category === 'all' || p.category === category)
     if (query.trim()) list = list.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
     switch (sort) {
       case 'price-asc':  list = [...list].sort((a, b) => a.price - b.price); break
@@ -55,7 +76,7 @@ export default function ShopPage() {
       default: break
     }
     return list
-  }, [category, sort, query])
+  }, [catalog, category, sort, query])
 
   return (
     <section className="bg-noir-900 text-diamond-100">
@@ -134,8 +155,8 @@ export default function ShopPage() {
                 className="group block"
               >
                 <a
-                  href={pageHref(`/product/${p.id}`)}
-                  onClick={(e) => { e.preventDefault(); navigate(`/product/${p.id}`) }}
+                  href={pageHref(`/product/${p.slug || p.id}`)}
+                  onClick={(e) => { e.preventDefault(); navigate(`/product/${p.slug || p.id}`) }}
                   className="block"
                   aria-label={`View ${p.name}`}
                 >

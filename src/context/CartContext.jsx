@@ -24,7 +24,20 @@ function loadInitial() {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter((row) => row && typeof row.id === 'string' && row.id && typeof row.name === 'string')
+      .map((row) => {
+        const price = Number(row.price)
+        const quantity = Number(row.qty)
+        if (!Number.isFinite(price) || price < 0) return null
+        return {
+          ...row,
+          price,
+          qty: Math.max(1, Math.min(99, Number.isFinite(quantity) ? Math.trunc(quantity) : 1)),
+        }
+      })
+      .filter(Boolean)
   } catch {
     return []
   }

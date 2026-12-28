@@ -45,6 +45,7 @@ function loadInitial() {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(loadInitial)
+  const [promoCode, setPromoCode] = useState('')
 
   // Persist on every change.
   useEffect(() => {
@@ -55,12 +56,16 @@ export function CartProvider({ children }) {
 
   /** Add an item — or increment quantity if the same line already exists. */
   const add = useCallback((line) => {
-    if (!line || !line.id) return
+    if (!line || typeof line.id !== 'string' || !line.id || typeof line.name !== 'string') return
+    const price = Number(line.price)
+    if (!Number.isFinite(price) || price < 0) return
+    const requestedQty = Number(line.qty)
+    const safeQty = Math.max(1, Math.min(99, Number.isFinite(requestedQty) ? Math.trunc(requestedQty) : 1))
     setItems((rows) => {
       const idx = rows.findIndex((r) => r.id === line.id)
-      if (idx === -1) return [...rows, { ...line, qty: line.qty && line.qty > 0 ? line.qty : 1 }]
+      if (idx === -1) return [...rows, { ...line, price, qty: safeQty }]
       const next = [...rows]
-      next[idx] = { ...next[idx], qty: Math.min(99, next[idx].qty + (line.qty || 1)) }
+      next[idx] = { ...next[idx], qty: Math.min(99, next[idx].qty + safeQty) }
       return next
     })
   }, [])

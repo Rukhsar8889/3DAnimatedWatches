@@ -3,7 +3,9 @@ import { allowMethods, dbRequest, handleError, json, requireAdmin } from '../ser
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const rows = await dbRequest('reviews?select=id,product_id,customer_name,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=100')
+      const adminView = req.query?.admin === 'true'
+      if (adminView && !requireAdmin(req, res)) return
+      const rows = await dbRequest(`reviews?select=id,product_id,customer_name,rating,body,status,created_at${adminView ? '' : '&status=eq.approved'}&order=created_at.desc&limit=100`)
       return json(res, 200, { reviews: rows || [] })
     }
     if (!allowMethods(req, res, ['GET', 'POST', 'PATCH'])) return
